@@ -339,3 +339,41 @@ html[data-bs-theme="dark"] .kpi strong {
   position: relative;
   z-index: 2;
 }
+
+/* Dashboard, listes, détails, menu */
+.chart-box {
+  position: relative;
+  height: 260px;
+}
+a.kpi {
+  color: inherit;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+a.kpi:hover {
+  transform: translateY(-3px);
+  border-color: var(--amber);
+}
+.table-card {
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+}
+.table thead th {
+  background: var(--navy);
+  color: #fff;
+  white-space: nowrap;
+}
+th[data-sort] {
+  cursor: pointer;
+  user-select: none;
+}
+th[data-sort]:hover {
+  background: var(--navy-dark);
+}
+.pagination {
+  --bs-pagination-color: var(--navy);
+  --bs-pagination-active-bg: var(--navy);
+  --bs-pagination-active-border-color: var(--navy);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.3);
+}

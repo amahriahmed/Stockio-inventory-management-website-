@@ -1,6 +1,19 @@
 export function getSession() {
-  const session = JSON.parse(localStorage.getItem("session"));
-  return session;
+  try {
+    const session = JSON.parse(localStorage.getItem("session"));
+    return session;
+  } catch (erreur) {
+    return null;
+  }
+}
+
+export function applyRoles() {
+  const session = getSession();
+  if (!session || session.role !== "admin") {
+    document.querySelectorAll(".admin-only").forEach((e) => {
+      e.classList.add("d-none");
+    });
+  }
 }
 
 export function initHeader() {
@@ -22,9 +35,21 @@ export function initHeader() {
     localStorage.removeItem("session");
     window.location.href = "login.html";
   });
-  if (!session || session.role !== "admin") {
-    document.querySelectorAll(".admin-only").forEach((e) => {
-      e.classList.add("d-none");
-    });
+  applyRoles();
+}
+
+export function requireLogin() {
+  const session = getSession();
+  if (!session) {
+    window.location.replace("login.html");
   }
+  return session;
+}
+
+export function requireAdmin() {
+  const session = getSession();
+  if (!session || session.role !== "admin") {
+    window.location.replace("login.html");
+  }
+  return session;
 }
