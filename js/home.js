@@ -6,26 +6,92 @@ const session = getSession();
 
 async function chargerProduits() {
   try {
+    if (localStorage.getItem("products")) {
+      return JSON.parse(localStorage.getItem("products"));
+    }
     const reponse = await fetch(
-      "https://dummyjson.com/products/category/mobile-accessories?limit=10",
+      "https://dummyjson.com/products?limit=0&select=title,description,category,price,stock,brand,thumbnail",
     );
     if (!reponse.ok) {
-      throw new Error("Erruer HTTP : " + reponse.status);
+      throw new Error("Erreur HTTP : " + reponse.status);
     }
     const donnees = await reponse.json();
-    console.log(donnees.products);
+    const categories = ["smartphones", "mobile-accessories", "laptops"];
+    const grades = donnees.products.filter((p) => {
+      return categories.includes(p.category);
+    });
+    const produits = grades.map((g) => {
+      return {
+        id: g.id,
+        name: g.title,
+        description: g.description,
+        category: g.category,
+        stock: g.stock,
+        price: Math.round(g.price * 10),
+        image: g.thumbnail,
+        supplier: g.brand,
+      };
+    });
+    localStorage.setItem("products", JSON.stringify(produits));
+    return produits;
   } catch (erreur) {
     console.error(erreur);
   }
 }
 
 if (session) {
-  chargerProduits();
+  const produits = await chargerProduits();
+  if (produits) {
+    afficherProduits(produits);
+  }
 }
 
-// produits.forEach((produit) => {
-//   // créer la carte à partir du template, la remplir
-//   grille.appendChild(carte);
-// });
+function afficherProduits(produits) {
+  const grille = document.getElementById("product-grid");
+  const modele = document.getElementById("product-card-template");
+  grille.innerHTML = "";
 
-// applyRoles(); // après la boucle, quand tous les boutons existent
+  produits.forEach((produit) => {
+    const carte = modele.content.cloneNode(true);
+
+    const lien = carte.querySelector('[data-field="name"]');
+    lien.textContent = produit.name;
+    lien.href = "product.html?id=" + produit.id;
+
+    const img = carte.querySelector("img");
+    img.src = produit.image;
+    img.alt = produit.name;
+
+    const boite = carte.querySelector(".stock-box");
+    const qty = carte.querySelector(".qty");
+    qty.textContent = produit.stock;
+
+    const description = carte.querySelector('[data-field="description"]');
+    description.textContent = produit.description;
+
+    const supplier = carte.querySelector('[data-field="supplier"]');
+    supplier.textContent = produit.supplier;
+
+    const boutonModifier = carte.querySelector('[data-action="edit"]');
+    boutonModifier.href = "add-product.html?id=" + produit.id;
+
+    const boutonSupprimer = carte.querySelector('[data-action="delete"]');
+    boutonSupprimer.dataset.id = produit.id;
+
+    if (produit.stock > 10) {
+      boite.classList.add("stock-ok");
+    } else {
+      boite.classList.add("stock-low");
+    }
+
+    grille.appendChild(carte);
+  });
+
+  applyRoles();
+  
+}
+document.getElementById("product-grid").addEventListener("click", (event) => {
+    const bouton = event.target.closest('[data-action="delete"]');
+    if (!bouton) return;
+    console.log(bouton.dataset.id);
+  });
