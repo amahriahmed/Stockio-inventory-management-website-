@@ -3,6 +3,7 @@ import { getSession, initHeader, requireLogin, applyRoles } from "./common.js";
 requireLogin();
 initHeader();
 const session = getSession();
+let tousLesProduits = [];
 
 async function chargerProduits() {
   try {
@@ -29,7 +30,7 @@ async function chargerProduits() {
         stock: g.stock,
         price: Math.round(g.price * 10),
         image: g.thumbnail,
-        supplier: g.brand,
+        supplier: g.brand || "Fournisseur inconnu",
       };
     });
     localStorage.setItem("products", JSON.stringify(produits));
@@ -40,13 +41,30 @@ async function chargerProduits() {
 }
 
 if (session) {
-  const produits = await chargerProduits();
-  if (produits) {
-    afficherProduits(produits);
+  tousLesProduits = await chargerProduits();
+  if (tousLesProduits) {
+    afficherProduits(tousLesProduits);
   }
 }
 
+const champRecherche = document.getElementById("search");
+champRecherche.addEventListener("input", () => {
+  const term = champRecherche.value.toLowerCase().trim();
+  const resultat = tousLesProduits.filter((p) => {
+    return (
+      p.name.toLowerCase().includes(term) ||
+      p.description.toLowerCase().includes(term) ||
+      p.supplier.toLowerCase().includes(term) ||
+      p.category.toLowerCase().includes(term)
+    );
+  });
+  afficherProduits(resultat);
+});
 function afficherProduits(produits) {
+  const noResult = document.getElementById("no-result");
+
+  if (produits.length === 0) noResult.classList.remove("d-none");
+  else noResult.classList.add("d-none");
   const grille = document.getElementById("product-grid");
   const modele = document.getElementById("product-card-template");
   grille.innerHTML = "";
@@ -88,10 +106,9 @@ function afficherProduits(produits) {
   });
 
   applyRoles();
-  
 }
 document.getElementById("product-grid").addEventListener("click", (event) => {
-    const bouton = event.target.closest('[data-action="delete"]');
-    if (!bouton) return;
-    console.log(bouton.dataset.id);
-  });
+  const bouton = event.target.closest('[data-action="delete"]');
+  if (!bouton) return;
+  console.log(bouton.dataset.id);
+});
