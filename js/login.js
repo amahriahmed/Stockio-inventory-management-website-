@@ -43,10 +43,6 @@ loginForm.addEventListener("submit", (event) => {
         nom: admin_face.nom,
         role: admin_face.role,
       };
-
-      document.querySelectorAll(".admin-only").forEach((e) => {
-        e.classList.add("d-none");
-      });
     }
     localStorage.setItem("session", JSON.stringify(account_data));
     window.location.href = "index.html";

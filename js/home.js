@@ -107,8 +107,36 @@ function afficherProduits(produits) {
 
   applyRoles();
 }
-document.getElementById("product-grid").addEventListener("click", (event) => {
-  const bouton = event.target.closest('[data-action="delete"]');
-  if (!bouton) return;
-  console.log(bouton.dataset.id);
+
+const formulaireRecherche = document.getElementById("search-form");
+formulaireRecherche.addEventListener("submit", (event) => {
+  event.preventDefault();
 });
+
+document
+  .getElementById("product-grid")
+  .addEventListener("click", async (event) => {
+    const bouton = event.target.closest('[data-action="delete"]');
+    if (!bouton) return;
+    if (session.role !== "admin") return;
+    const id = Number(bouton.dataset.id);
+    const produit = tousLesProduits.find((p) => p.id === id);
+    if (!produit) return;
+    const result = await Swal.fire({
+      title: "Supprimer ce produit ?",
+      text: "Voulez-vous supprimer " + produit.name + " ?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Oui, supprimer",
+      cancelButtonText: "Annuler",
+    });
+    if (!result.isConfirmed) return;
+    tousLesProduits = tousLesProduits.filter((p) => p.id !== id);
+    localStorage.setItem("products", JSON.stringify(tousLesProduits));
+    afficherProduits(tousLesProduits);
+     await Swal.fire({
+      title: "Supprimé",
+      text: produit.name,
+      icon: "success",
+    });
+  });
